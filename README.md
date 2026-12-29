@@ -1,84 +1,162 @@
-# CampusDrive — Multi-tenant SaaS File Vault
+# CampusDrive ☁️
 
-A full-stack implementation of Cloud Hackathon 2026 Problem 3.
+### Your Digital Campus Vault
 
-## Project overview
-CampusDrive is a multi-tenant file vault for ABES clubs and departments. Each tenant has private files, members, quota, version history and expiring share links.
+CampusDrive is a full-stack cloud-based file management and collaboration platform designed for campus teams. It provides a secure workspace where users can upload, manage, organize, share, and access their files.
 
-## System parameters
-Configured in `backend/src/config.js`:
-- Tenant quota: 15 MB
-- Share-link expiry: 10 minutes
-- Versions retained: 3
-- Allowed types: PDF, PNG, JPG/JPEG, DOCX
+## 🚀 Live Deployment
 
-## Technical architecture
-- **Frontend:** React + Vite, deployed as a static web app on Vercel/Netlify (PaaS).
-- **Backend:** Node.js + Express REST API, deploy on Render (PaaS).
-- **Database:** MongoDB Atlas M0 stores users, tenants, file metadata, version metadata, share links and activity logs (DBaaS).
-- **Object storage:** Cloudinary stores file bytes; files are never stored on the API server's disk.
-- **Service model:** CampusDrive is the SaaS application delivered to multiple tenants on shared infrastructure, with tenant-scoped authorization.
+| Component | URL |
+|---|---|
+| **Frontend** | https://campusdrive-frontend-2yor.onrender.com |
+| **Backend API** | https://campusdrive-api-4kyk.onrender.com |
+| **Health Check** | https://campusdrive-api-4kyk.onrender.com/health |
 
-`docs/architecture.md` contains the architecture diagram source.
+## ✨ Features
 
-## Proof of zero cost
-Use only the free tiers of MongoDB Atlas, Cloudinary, and the selected frontend/backend hosts. No card is required by this project and no paid plan is started. Confirm each provider's current signup terms before creating accounts.
+- **User Authentication:** User registration and login.
+- **Team Workspaces:** Create and access collaborative workspaces.
+- **File Management:** Upload, access, and manage files.
+- **Cloud Storage:** Store files using Cloudinary.
+- **File Sharing:** Share files using shareable links.
+- **Version History:** Maintain previous versions of files.
+- **Activity Tracking:** Track workspace activities.
+- **Storage Quota:** 15 MB storage limit per workspace.
+- **Responsive Interface:** Clean and user-friendly design.
 
-## Scaling to 800 users
-The API is stateless: JWTs carry identity, and durable data lives in MongoDB/Cloudinary. With 800 concurrent users, the first limits are likely free-tier API concurrency/CPU, database connection capacity, and storage bandwidth. Use connection pooling, indexes, pagination, upload size limits, and rate limiting. Horizontal API instances or serverless functions provide elasticity; a managed database and object store scale independently. Free tiers may throttle or pause, so load testing must be performed within provider limits.
+## 🛠️ Technologies Used
 
-## Setup and API
+### Frontend
+- React.js
+- Vite
+- JavaScript
+- CSS
 
-### Requirements
-- Node.js 20+
-- MongoDB Atlas connection string
-- Cloudinary account (cloud name, API key and API secret)
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- Cloudinary
 
-### 1. Configure backend
+### Deployment & Tools
+- GitHub – Source Code Management
+- Render – Frontend and Backend Hosting
+- MongoDB Atlas – Cloud Database
+- Cloudinary – File Storage
+
+## 📁 Project Structure
+
+```text
+CampusDrive/
+│
+├── backend/
+│   ├── src/
+│   │   ├── config.js
+│   │   ├── middleware.js
+│   │   ├── models.js
+│   │   ├── server.js
+│   │   └── storage.js
+│   ├── package.json
+│   └── .env.example
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── docs/
+├── .gitignore
+└── README.md
+```
+
+## ⚙️ Local Installation & Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/aniruddhvashishtha196/CampusDrive.git
+cd CampusDrive
+```
+
+### 2. Setup Backend
+
 ```bash
 cd backend
-cp .env.example .env
 npm install
-npm run dev
 ```
-Set `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env`.
 
-### 2. Configure frontend
+Configure your backend environment variables in a `.env` file using `.env.example` as a reference.
+
+Start the backend:
+
+```bash
+npm start
+```
+
+### 3. Setup Frontend
+
+Open another terminal:
+
 ```bash
 cd frontend
-cp .env.example .env
 npm install
+```
+
+Create a `.env` file and configure:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
-Set `VITE_API_URL` to the backend URL (local default is `http://localhost:5000`).
 
-### API endpoints
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Deployment health check |
-| POST | `/api/auth/register` | Create tenant owner and tenant |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Current user |
-| POST | `/api/tenants/join` | Join with invite code |
-| GET | `/api/tenants` | My tenants |
-| GET | `/api/tenants/:id/usage` | Used and remaining quota |
-| GET | `/api/tenants/:id/activity` | Tenant activity log |
-| POST | `/api/files` | Upload file / create new version |
-| GET | `/api/files?tenantId=...` | List tenant files |
-| GET | `/api/files/:id` | File metadata and versions |
-| GET | `/api/files/:id/download` | Download latest version |
-| POST | `/api/files/:id/share` | Create 10-minute share link |
-| POST | `/api/files/:id/restore/:versionId` | Restore a previous version |
-| DELETE | `/api/files/:id` | Delete file and all versions |
-| GET | `/s/:token` | Public expiring share download |
+Open the local URL displayed by Vite in your browser.
 
-All protected routes require `Authorization: Bearer <JWT>`. Tenant membership and file ownership are checked server-side; never trust tenant IDs supplied by the browser alone.
+## 🌐 API Health Check
 
-## Important links
-- Live demo: add after deployment
-- Backend health: add after deployment (`/health`)
-- GitHub repository: add your public repository URL
-- Demo video: add your unlisted 2–3 minute video
+The deployed backend provides a health-check endpoint:
 
-## Declaration
-This project was generated with AI assistance. Review, understand, test and customize every part before submitting. Add your own name, roll number, commits, deployment links and an accurate declaration. Do not claim work or testing you have not personally completed.
+```http
+GET /health
+```
+
+It returns the API status, registered roll number, problem number, and commit information.
+
+## ☁️ Deployment
+
+CampusDrive is deployed using Render.
+
+- Frontend: Render Static Site
+- Backend: Render Web Service
+- Database: MongoDB Atlas
+- File Storage: Cloudinary
+
+Both frontend and backend are connected to the GitHub repository for deployment.
+
+## 🔐 Security
+
+- Sensitive environment variables are not stored in the public repository.
+- JWT-based authentication is used.
+- Database credentials and API secrets must be configured through environment variables.
+
+## 👨‍💻 Developer
+
+**Aniruddh Vashishtha**
+
+Roll Number: `2500320100196`
+
+**Project:** CampusDrive
+
+**Problem Statement:** Problem 3 – Cloud Hackathon 2026
+
+---
+
+⭐ *CampusDrive – A smarter way to store, manage, and share campus files.*
+
